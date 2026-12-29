@@ -1,0 +1,9 @@
+name: Idea · 想法
+description: Something that would make training easier
+labels: [product]
+body:
+  - type: textarea
+    attributes: { label: "What is annoying today? · 现在哪里不顺手？" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: "What would you like instead? · 希望变成怎样？" }

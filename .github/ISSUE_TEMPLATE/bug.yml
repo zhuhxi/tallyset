@@ -1,0 +1,11 @@
+name: Something went wrong · 出了毛病
+description: A workout was lost, recorded wrong, or the page got stuck
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: "What did you tap, and what happened? · 点了什么，结果怎样？", description: "Please don't paste your training records. 不要贴自己的训练记录。" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: "What did you expect? · 本来应该怎样？" }
+  - type: input
+    attributes: { label: "Phone and browser · 手机和浏览器" }

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>画正字健身</title>
+<meta name="claude:search" content="中文的自重加负重训练软件，类似《囚徒健身》：按星期几给出当天动作，做完一组画正字的一笔，自动倒计时休息，练完建议下次加多少，还有一式一式往上升的动作阶梯和训练记录。白墙配绿墙裙，火柴人演示动作。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4ee,#121b18);--ink:light-dark(#18231f,#e9eee8);--dim:light-dark(#54625c,#a3b1aa);--wall:light-dark(#2c6a58,#1d4a3d);--chalk:#f4f6ee;--line:light-dark(#d3d9d0,#2b3a34);--red:light-dark(#c42d22,#ff6f5e);--soft:light-dark(#e3e8df,#1d2a25)}
+@supports not (color:light-dark(#fff,#000)){:root{color-scheme:light;--bg:#f3f4ee;--ink:#18231f;--dim:#54625c;--wall:#2c6a58;--line:#d3d9d0;--red:#c42d22;--soft:#e3e8df}#timer,.lad .cur{color:#fff}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",sans-serif;overflow-x:clip;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:3}
+main,.in{max-width:980px;margin:auto;padding-inline:16px}
+h1{font-size:34px;line-height:1.15;margin:0}h2{font-size:23px;line-height:1.3;margin:0}h3{font-size:18px;margin:28px 0 8px}
+p{margin:6px 0}.dim{color:var(--dim);font-size:14px}
+a{color:inherit;text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:6px;background:var(--soft);padding:0 14px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.go{background:var(--wall);color:var(--chalk);font-weight:700}
+input,textarea{min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:6px 8px;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+header{padding:24px 0 16px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:16px}
+.week button{padding:6px 0;line-height:1.3;font-size:14px;min-height:56px}
+.week b{display:block;font-size:17px}
+.week [aria-pressed=true]{background:var(--wall);color:var(--chalk)}
+.week .now{box-shadow:inset 0 0 0 2px var(--red)}
+.ex{display:grid;gap:0 24px;padding:0 0 28px;margin-bottom:28px;border-bottom:1px solid var(--line)}
+.fig{background:var(--wall);border-radius:6px;display:block;width:100%;height:130px}
+.fig *{vector-effect:none}
+.body{padding-top:14px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.big{font-size:20px;font-weight:700;white-space:nowrap}
+.zheng{height:58px;display:flex;gap:10px;margin:12px 0 8px}
+.zheng svg{height:58px;width:58px}
+.g{stroke:var(--line)}.r{stroke:var(--red)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;min-height:0;margin-bottom:10px}
+.chips [aria-pressed=true]{outline:2px solid var(--red)}
+.step{display:inline-flex;align-items:center;gap:2px}
+.step button{width:44px;padding:0;font-size:22px}
+.step input{width:92px;font-size:24px;padding-block:0;text-align:center;font-weight:700}
+.step span{padding-right:4px;margin-left:4px;font-size:14px;color:var(--dim)}
+.tip{border-radius:6px;background:var(--soft);padding:8px 12px;margin:10px 0;font-size:15px}
+.warm label{display:flex;gap:10px;align-items:center;min-height:44px}
+.warm input{width:22px;height:22px;min-height:0;accent-color:var(--wall)}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:3;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav .in{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding-block:6px}
+nav button{background:none;padding:0}nav [aria-current=page]{background:var(--wall);color:var(--chalk);font-weight:700}
+#timer{position:fixed;inset:auto 0 calc(57px + env(safe-area-inset-bottom,0px));background:var(--red);color:light-dark(#fff,#1a0805);z-index:3}
+#timer .in{display:flex;align-items:center;gap:10px;padding-block:8px}
+#timer b{font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+#timer button{background:#0003;color:inherit;padding:0 10px}
+#timer #tmsg{flex:1;padding:0;background:none;text-align:start;font-size:14px;line-height:1.3;text-decoration:underline;text-underline-offset:3px}
+.plan{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.plan>b{font-size:18px}.plan ul{margin:0;padding:0;list-style:none}.plan li{display:flex;justify-content:space-between;gap:10px}.plan li span:last-child{color:var(--dim);white-space:nowrap}
+.lad{display:flex;flex-direction:column-reverse;gap:4px;margin:12px 0}
+.lad button{text-align:left;padding:8px 14px;line-height:1.35}
+.lad .past{background:var(--wall);color:var(--chalk)}
+.lad .cur{background:var(--red);color:light-dark(#fff,#1a0805);font-weight:700}
+.lad small{display:block;font-weight:400;font-size:13px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal div{padding:7px 0;border-radius:6px}.cal .on{background:var(--wall);color:var(--chalk);font-weight:700}.cal .td{box-shadow:inset 0 0 0 2px var(--red)}
+.bar{display:grid;grid-template-columns:52px minmax(0,1fr) 72px;gap:8px;align-items:center;margin:5px 0;font-size:14px}
+.bar i{display:block;height:20px;background:var(--wall);border-radius:0 4px 4px 0;min-width:3px}
+.log{padding:12px 0;border-bottom:1px solid var(--line)}
+dialog{border:0;border-radius:10px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:94vh;padding:20px;overflow:auto}
+dialog::backdrop{background:#000a}
+.sug{padding:12px 0;border-bottom:1px solid var(--line)}
+[aria-pressed=true].opt{background:var(--wall);color:var(--chalk)}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+#toast{pointer-events:none;position:fixed;bottom:calc(132px + env(safe-area-inset-bottom,0px));width:max-content;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;z-index:9;max-width:92vw}
+[hidden]{display:none!important}
+@media(min-width:680px){.ex{grid-template-columns:minmax(0,4fr) minmax(0,5fr)}.fig{height:100%;min-height:260px;max-height:330px}.body{padding-top:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="timer" role="timer" hidden><div class="in"><b id="tleft"></b><button data-a="tgo" id="tmsg"></button><button data-a="tadd">加 30 秒</button><button data-a="tstop" id="tstop">不歇了</button></div></div>
+<nav><div class="in" id="nav"></div></nav>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="file" accept=".json" hidden>
+<script src="shell.js"></script>
+<script>
+{
+/* ========= 计划数据：改计划只改这一段（来自 训练计划.md，2026-12-24） ========= */
+const B='https://www.bilibili.com/video/';
+// rest=歇几秒；ride=插在别的动作中间做，不重新计时；inc=[正好时加多少公斤, 轻松时加多少]；find=第一次怎么找重量；total=只看总数
+const EX={
+ hspu:{n:'折刀撑',sets:5,lo:5,rest:180,how:'屁股抬高，小臂垂直地面，头碰地再推起，手肘内收。太轻松就把脚垫高。',v:'BV1WrVEz5EzL?t=100',f:'pike'},
+ pull:{n:'引体',sets:5,lo:5,rest:180,ride:1,w:1,inc:[1.25,2.5],find:'徒手 → 5 → 10 → 15 公斤，胸碰杠才算',how:'插在折刀撑中间做。胸碰杠，每组剩 2～3 个力气。',v:'BV1ZX4y1277G?t=67',f:'pull'},
+ jump:{n:'直跳',sets:6,lo:1,rest:60,how:'半蹲起跳，前脚掌先着地。缓过来再跳，每一下都跳到最高。',v:'BV1cG4y1b7KW?t=180',f:'jump'},
+ squat:{n:'杠铃深蹲',sets:5,lo:5,rest:180,w:1,inc:[2.5,5],find:'20 → 40 → 50 → 60，再往上每次加 10 公斤',how:'腰背挺直，每组剩 2～3 个力气。',f:'squat'},
+ calf:{n:'踮脚',sets:3,lo:15,hi:20,rest:60,how:'脚跟放到最低，再踮到最高。太轻松就换单腿。',v:'BV1cG4y1b7KW',f:'calf'},
+ raise:{n:'悬垂举腿',sets:3,lo:10,total:30,rest:120,how:'共 30 个，分几组都行。挂在杠上抬腿，身体不晃。',v:'BV1fy4y1o7fm',f:'raise'},
+ dip:{n:'双杠臂屈伸',sets:5,lo:5,rest:180,w:1,inc:[1.25,2.5],find:'徒手 → 5 → 10 → 15 公斤',how:'每组剩 2～3 个力气。肩疼就换俯卧撑。',f:'dip'},
+ row:{n:'澳式引体',sets:4,lo:7,hi:10,rest:150,how:'矮杠，身体斜着拉。每组留 2 个力气，太轻松就把杠调低。',v:'BV1ks1hzxEkM',f:'row'},
+ boom:{n:'爆发引体',sets:6,lo:3,rest:150,how:'拉得又快又高，不晃。为双力臂打底，不挂重量。',v:'BV1ZX4y1277G',f:'boom'},
+ bridge:{n:'桥',sets:3,min:2,lo:5,unit:'次呼吸',rest:60,how:'2～3 组，每组停几次呼吸。硬拉前叫醒后背和屁股，腰疼就不做。',f:'bridge'},
+ dead:{n:'硬拉',sets:5,lo:5,rest:180,w:1,inc:[2.5,5],find:'40 → 50 → 60 → 70，再往上每次加 10 公斤',how:'先轻后重热身三四组，热身不用记。每组剩 2～3 个力气，腰背一弯就减重量。',v:'BV1bu4y1H7b6?t=796',f:'dead'}
+};
+const DAYS=[ // 0=周日
+ {t:'休息',e:[]},
+ {t:'倒立撑 + 引体',s:'推拉',e:['hspu','pull']},
+ {t:'腿 + 核心',s:'腿',e:['jump','squat','calf','raise']},
+ {t:'臂屈伸 + 水平拉',s:'推拉',e:['dip','row']},
+ {t:'休息',e:[]},
+ {t:'爆发引体 + 倒立撑',s:'推拉',e:['boom','hspu']},
+ {t:'腿 + 核心',s:'腿',e:['jump','bridge','dead','calf']}
+];
+const WARM=['跳绳 3～5 分钟','弹力带绕肩 10～12 次','当天动作的简单版 1～2 组'];
+const LAD={
+ hspu:{n:'倒立撑五式',r:'一组能轻松做 8 个，就升下一式。周一、周五练的就是你标的这一式。',v:'BV1WrVEz5EzL',s:[['折刀撑','每次多下去一点'],['背靠墙倒立撑','从半程做到头碰地'],['面朝墙倒立撑','每次多下去一点'],['全幅度面朝墙','要 35 厘米以上的支架'],['负重面朝墙','每次加 0.5 公斤']]},
+ push:{n:'俯卧撑十式',r:'做 5 个算掌握，15 个算驾驭，到 15 个就升。周三肩疼不能做臂屈伸时，用它代替。',v:'BV1Q1421U7JY',s:['上斜','跪姿','离心','标准','深度','钻石','射手','离心单臂','标准单臂','单臂单腿'].map(x=>[x+'俯卧撑',''])},
+ mu:{n:'双力臂七步',r:'每个动作 5～6 组，每组 2～3 个，歇 2～3 分钟。这是借摆荡的练法。肩膀有伤的人先别做晃身引体。',v:'BV1FU4y1e7AA',s:[['摆动晃身',''],['晃身引体',''],['滞空引体','顶点松手再抓'],['击掌引体',''],['引胸引体','胸碰杠'],['引髋引体','下腹碰杠'],['完整双力臂','']]},
+ leg:{n:'自重腿三式',r:'能做 20 个以上就升。没有杠铃的日子可以用它。',v:'BV1cG4y1b7KW',s:[['全深蹲',''],['保加利亚蹲',''],['单腿深蹲','']]}
+};
+/* ========= 存档 ========= */
+const nid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+const KEY='zhengzi-fit-v1',fresh=()=>({w:{pull:0,squat:20,dip:0,dead:null},step:{hspu:0},tip:{},draft:null,logs:[],timer:null,rev:0,put:{},del:{},base:null,at:0});
+let S=fresh(),saveOk=true;
+const okLog=l=>l&&/^\d{4}-\d\d-\d\d$/.test(l.date)&&!!DAYS[l.day]&&!!l.sets&&Object.entries(l.sets).every(([k,a])=>Array.isArray(a)&&a.every(s=>Number.isFinite(s.r)&&(s.w==null||Number.isFinite(s.w))));
+const okState=o=>o&&Array.isArray(o.logs)&&o.w&&o.step&&o.logs.every(okLog);
+const clean=o=>{const f=fresh();for(const k in f.w){const v=o.w[k];f.w[k]=v==null?f.w[k]:Number.isFinite(+v)?+v:f.w[k]}
+ for(const k in LAD){const v=o.step[k];if(Number.isInteger(v)&&LAD[k].s[v])f.step[k]=v}
+ for(const k in EX)if(o.tip&&typeof o.tip[k]=='string')f.tip[k]=o.tip[k];f.logs=(o.logs||[]).map(l=>({...l,id:typeof l.id=='string'&&/^[\w-]{4,40}$/.test(l.id)?l.id:nid()}));return f};
+const core=o=>{const c=clean(o);return JSON.stringify({w:c.w,step:c.step,tip:c.tip})};
+let raw=null,bad=false;try{raw=localStorage.getItem(KEY);localStorage.setItem(KEY+'-t','1')}catch(e){saveOk=false}
+try{const o=JSON.parse(raw);bad=!!raw&&!okState(o);if(!bad&&o){S=clean(o);S.rev=o.rev||0;S.draft=okLog(o.draft)?o.draft:null;S.timer=o.timer||null;S.put=o.put||{};S.del=o.del||{};S.base=o.base||null;S.at=o.at||0;if(!o.put)for(const l of S.logs)S.put[l.id]=1}}catch(e){bad=!!raw}
+if(bad)try{localStorage.setItem(KEY+'-坏',raw)}catch(e){} // 读不懂的存档原文留着，不丢
+self.saveBad=bad;self.okSave=okState;self.badSave=()=>{bad=true;draw()};
+S.base??=core(fresh());let last=core(S);
+const save=()=>{S.rev++;const c=core(S);if(c!=last){last=c;S.at=Date.now()}keep();push()};
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));saveOk=true}catch(e){saveOk=false}self.onKeep?.(S)};
+const $=q=>document.querySelector(q),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date()),wd=()=>new Date().getDay(),W='日一二三四五六',md=s=>+s.slice(5,7)+'/'+ +s.slice(8);
+const kg=w=>w?w+' 公斤':'徒手';
+const name=k=>k=='hspu'?LAD.hspu.s[S.step.hspu||0][0]:EX[k].n;
+const goal=(k)=>{const e=EX[k];return e.total?`共 ${e.total} 个`:`${e.min?e.min+'～':''}${e.sets} × ${e.lo}${e.hi?'～'+e.hi:''}`};
+const has=()=>!!S.draft&&Object.values(S.draft.sets).some(a=>a.length);
+const tidy=()=>{if(S.draft&&!has()&&S.draft.date!=today())S.draft=null};tidy(); // 隔天了还没记过一组，就不算
+let shown=today(),warm=true,gone=[];
+let tab='今天',day=S.draft?S.draft.day:wd(),edit=null,reps={},month=new Date(),lift='squat',feel='';
+const sets=k=>(S.draft&&S.draft.day==day&&S.draft.sets[k])||[];
+const done=k=>{const a=sets(k),e=EX[k];return e.total?a.reduce((n,s)=>n+s.r,0)>=e.total:a.length>=(e.min||e.sets)};
+/* ========= 火柴人：两个姿势来回走，肘和膝自动算 ========= */
+// 每个姿势：肩 髋 手 脚 [头]；a、l=肘膝朝哪边弯
+const P={
+ pike:{A:[78,112,114,95,76,150,134,147],B:[72,128,102,102,76,150,134,147],a:-1,l:-1,toe:[9,5]},
+ wall:{A:[102,110,106,70,100,150,112,15],B:[100,126,106,86,100,150,112,31],a:1,l:1,toe:[3,-9],bg:'<path d="M122 -20V152"/>'},
+ wallb:{A:[98,111,106,71,100,150,114,16],B:[92,126,104,88,102,150,114,33],a:-1,l:1,toe:[-3,-9],bg:'<path d="M122 -20V152"/>'},
+ pull:{A:[100,50,100,90,102,10,96,146],B:[92,20,90,60,104,12,84,114],a:1,l:-1,toe:[2,9],bar:[103,10]},
+ boom:{A:[100,50,100,90,102,10,96,146],B:[90,4,86,44,104,12,80,99],a:1,l:-1,toe:[2,9],bar:[103,10],q:1},
+ jump:{A:[106,82,88,118,86,110,100,148],B:[100,30,100,70,126,2,100,126],a:1,l:-1,toe:[8,7],q:1},
+ squat:{A:[102,52,102,92,108,56,102,148],B:[100,97,78,130,106,101,102,148],a:1,l:-1,toe:[11,4],load:'back'},
+ calf:{A:[100,55,100,95,99,95,100,151],B:[100,42,100,82,99,82,100,138],a:1,l:-1,fix:[111,148],bg:'<path d="M104 153h34"/>'},
+ raise:{A:[100,50,100,90,102,10,99,146],B:[98,50,106,89,102,10,158,72],a:1,l:-1,toe:[4,7],bar:[102,10]},
+ dip:{A:[100,46,98,86,100,84,80,132],B:[112,68,96,105,100,84,72,136],a:1,l:-1,toe:[-8,5],bar:[100,84]},
+ row:{A:[74,112,111,127,88,76,163,148],B:[86,90,118,114,88,76,163,148],a:1,l:-1,toe:[4,-9],bar:[88,76]},
+ bridge:{A:[72,138,106,142,64,150,128,148,56,141],B:[72,112,108,97,64,150,126,148,75,130],a:1,l:-1,toe:[10,4]},
+ dead:{A:[112,96,78,114,106,134,98,148],B:[101,52,98,92,105,91,98,148],a:1,l:-1,toe:[11,4],load:'hand'}
+};
+const ik=(x,y,X,Y,l,s)=>{const dx=X-x,dy=Y-y,d=Math.hypot(dx,dy)||1,h=Math.sqrt(Math.max(0,l*l-d*d/4));return[(x+X)/2-s*h*dy/d,(y+Y)/2+s*h*dx/d]};
+const pose=(k,t)=>{const p=P[k],m=p.A.map((v,i)=>v+(p.B[i]-v)*t),[sx,sy,hx,hy,ax,ay,fx,fy]=m;
+ const d=Math.hypot(sx-hx,sy-hy)||1,H=m.length>8?[m[8],m[9]]:[sx+(sx-hx)/d*16,sy+(sy-hy)/d*16];
+ const e=ik(sx,sy,ax,ay,20,p.a),n=ik(hx,hy,fx,fy,28,p.l),T=p.fix||[fx+p.toe[0],fy+p.toe[1]];
+ const c=p.load=='back'?[sx-5,sy-2]:p.load?[ax,ay]:0;
+ return `<path d="M${hx} ${hy}L${n}L${fx} ${fy}L${T}M${hx} ${hy}L${sx} ${sy}" stroke-width="9"/><path d="M${sx} ${sy}L${e}L${ax} ${ay}" stroke-width="7"/><circle cx="${H[0]}" cy="${H[1]}" r="8.5" fill="#f4f6ee" stroke="none"/>`+(c?`<circle cx="${c[0]}" cy="${c[1]}" r="17" stroke="#ffb3a6" stroke-width="5"/><circle cx="${c[0]}" cy="${c[1]}" r="3" fill="#ffb3a6" stroke="none"/>`:'')};
+const fig=k=>{const f=k=='hspu'&&S.step.hspu?S.step.hspu>1?'wall':'wallb':EX[k].f,p=P[f];return `<svg class="fig" viewBox="0 -24 200 182" role="img" aria-label="${name(k)}动作演示" fill="none" stroke="#f4f6ee" stroke-linecap="round" stroke-linejoin="round"><g stroke="#ffffff66" stroke-width="3"><path d="M10 155H190"/>${p.bg||''}</g><g data-f="${f}">${pose(f,1)}</g>${p.bar?`<circle cx="${p.bar[0]}" cy="${p.bar[1]}" r="6" fill="#ffb3a6" stroke="#1d4a3d" stroke-width="2"/>`:''}</svg>`};
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+const tick=ms=>{if(!still.matches&&!document.hidden)for(const g of document.querySelectorAll('g[data-f]')){const p=P[g.dataset.f],c=p.q?1700:3400,x=(ms%c)/c;
+ const u=x<.1?0:x<.45?(x-.1)/.35:x<.6?1:1-(x-.6)/.4;g.innerHTML=pose(g.dataset.f,u*u*(3-2*u))}requestAnimationFrame(tick)};
+/* ========= 画正字 ========= */
+const ST=['M8 9H52','M30 9V52','M30 29H49','M15 27V52','M5 52H55'];
+const zheng=(n,all)=>{let h='';for(let i=0;i<Math.max(n,all);i+=5)h+='<svg viewBox="0 0 60 60" fill="none" stroke-width="6" stroke-linecap="round">'+ST.map((d,j)=>i+j<n?`<path class="r" d="${d}"/>`:i+j<all?`<path class="g" d="${d}"/>`:'').join('')+'</svg>';return `<div class="zheng" role="img" aria-label="做了 ${n} 组，一共 ${all} 组">${h}</div>`};
+/* ========= 页面 ========= */
+const stepper=(a,k,v,u,mode)=>`<div class="step"><button data-a="${a}" data-k="${k}" data-d="-1" aria-label="减少">−</button><input id="${a}-${k}" data-in="${a}" data-k="${k}" inputmode="${mode}" value="${v??''}" placeholder="试" aria-label="${name(k)}${u}"><button data-a="${a}" data-k="${k}" data-d="1" aria-label="增加">+</button><span>${u}</span></div>`;
+const last1=k=>[...S.logs].reverse().find(l=>l.id!=S.draft?.id&&l.sets[k]?.length);
+const rep0=k=>{const a=sets(k),e=EX[k];return reps[k]??a[a.length-1]?.r??((e.hi||e.total)&&last1(k)?.sets[k][0].r||e.lo)};
+const prev=k=>{const l=last1(k);if(!l)return'';const a=l.sets[k],w=a.map(s=>s.w||0),one=w.every(x=>x==w[0]),n=l.names?.[k];
+ return `<p class="dim">上次 ${md(l.date)}${n&&n!=name(k)?' '+esc(n):''}：${a.map((s,i)=>s.r+(one||!EX[k].w?'':`（${kg(w[i])}）`)).join('、')}${one&&EX[k].w?`（${kg(w[0])}）`:''}${l.feel?'，'+esc(l.feel):''}</p>`};
+const card=k=>{const e=EX[k],a=sets(k),ed=edit&&edit.k==k?edit.i:-1,r=ed>=0?a[ed].r:rep0(k),u=e.unit||'个',sum=a.reduce((n,s)=>n+s.r,0);
+ return `<section class="ex" id="ex-${k}">${fig(k)}<div class="body"><div class="top"><h2>${name(k)}</h2><span class="big">${goal(k)}</span></div>
+ <p class="dim">${k=='hspu'&&S.step.hspu?LAD.hspu.s[S.step.hspu][1]+'。避免做到力竭，留点力气下来。':e.how}${e.v?` <a href="${B+e.v}" target="_blank" rel="noopener">看他做</a>`:''}</p>
+ ${e.find&&!S.logs.some(l=>l.sets[k]?.length)?`<div class="tip"><b>第一次先找重量</b>：每组 5 个，${e.find}。做完还剩 2～3 个力气就停，把这个重量填在下面，再做 5 组。找重量的那几组不用记。动作变形或得憋气硬顶，就退回上一个重量。</div>`:''}
+ ${S.tip[k]?`<div class="tip">上次说好：${esc(S.tip[k])}</div>`:''}
+ ${prev(k)}
+ ${zheng(a.length,e.sets)}
+ ${a.length?`<div class="chips">${a.map((s,i)=>`<button data-a="pick" data-k="${k}" data-i="${i}" aria-pressed="${i==ed}">${s.r} ${u}${e.w?'，'+kg(s.w):''}</button>`).join('')}${e.total?`<span class="dim" style="align-self:center">共 ${sum} / ${e.total}</span>`:''}</div>`:''}
+ <div class="row">${e.w?stepper('wt',k,ed>=0?a[ed].w:curW(k),'公斤','decimal'):''}${stepper('rep',k,r,u,'numeric')}</div>
+ <div class="row" style="margin-top:10px">${ed>=0?`<button class="go" data-a="edok">改好了</button><button data-a="eddel" style="margin-left:auto">删掉这组</button>`:`<button class="${done(k)?'':'go'}" style="flex:1" data-a="set" data-k="${k}">${done(k)?'够了，还想加一组':`做完第 ${a.length+1} 组`}</button>`}</div>
+ </div></section>`};
+const mon=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
+const V={
+ 今天(){const D=DAYS[day],ed=S.draft?.id,past=S.draft&&S.draft.date!=today(),old=ed||past&&has(),wk=S.logs.filter(l=>l.date>=mon()).map(l=>l.day),any=S.draft&&S.draft.day==day&&Object.values(S.draft.sets).some(a=>a.length);
+  const nx=[1,2,3,4,5,6].map(i=>(day+i)%7).find(i=>DAYS[i].e.length);
+  return `<header><h1>${eds()?`改 ${md(S.draft.date)} 的记录`:(day==wd()?'今天':'周'+W[day])+(D.e.length?'练'+D.t.replace(' + ','和'):'休息')}</h1><div class="week">${[1,2,3,4,5,6,0].map(i=>`<button data-a="day" data-i="${i}" class="${i==wd()?'now':''}" aria-pressed="${i==day}" aria-label="周${W[i]}，${DAYS[i].t}${wk.includes(i)?'，练过了':''}"><b>${W[i]}</b>${wk.includes(i)?'练了':DAYS[i].s||'休'}</button>`).join('')}</div></header>
+  ${saveOk?'':'<div class="tip">这个浏览器存不住记录。请用 Chrome 打开，或者练完去"记录"里备份。</div>'}
+  ${bad?'<div class="tip">上次的存档读不出来。原文留着没删，先别清数据；有备份的话，去"记录"里恢复。</div>':''}
+  ${old?`<div class="tip">${ed?`正在改 ${md(S.draft.date)} 的记录，改完存回去。`:`${md(S.draft.date)} 那次还没存。`}<div class="row" style="margin-top:6px"><button class="go" data-a="oldsave">${ed?'改好了，存回去':'存进记录'}</button><button data-a="olddrop">${ed?'不改了':'不要了'}</button></div></div>`:''}
+  ${D.e.length?`<details class="warm" ${warm?'open':''} style="margin-bottom:20px"><summary>先热身</summary>${WARM.map((w,i)=>`<label><input type="checkbox" id="w${i}" data-warm="${i}" ${S.draft&&S.draft.day==day&&S.draft.warm?.[i]?'checked':''}>${w}</label>`).join('')}</details>
+  ${D.e.map(card).join('')}<p>肩、肘、腰疼就停。不憋气硬顶。练后拉伸练过的地方。</p><button class="go" style="width:100%;min-height:54px;font-size:18px" data-a="${ed?'oldsave':'fin'}" ${any?'':'disabled'}>${ed?'改好了，存回去':'练完了，存下来'}</button>`
+  :`<p style="font-size:20px">好好睡，好好吃。肌肉是歇的时候长的。</p><p>下一次是周${W[nx]}：${DAYS[nx].t}。</p><button class="go" data-a="day" data-i="${nx}">先看看周${W[nx]}练什么</button>`}`},
+ 一周(){return `<header><h1>一周练五天，歇两天</h1><p class="dim">推、拉、腿轮着来，拉的动作一周三天。</p></header>${[1,2,3,4,5,6,0].map(i=>`<div class="plan"><b>周${W[i]}</b>${DAYS[i].e.length?`<ul>${DAYS[i].e.map(k=>`<li><span>${name(k)}${EX[k].w&&S.w[k]?'，'+kg(S.w[k]):''}</span><span>${goal(k)}</span></li>`).join('')}</ul><button data-a="day" data-i="${i}">去练</button>`:'<span class="dim">休息</span>'}</div>`).join('')}
+  <h3>怎么加量</h3><p>做满了，看还剩几个力气。轻松（4 个以上）：引体、臂屈伸加 2.5 公斤，深蹲、硬拉加 5 公斤。正好（2～3 个）：加一半。很累或没做满：不加。</p><p>折刀撑太轻松就把脚垫高，多下去一点，一组能做 8 个就换下一式。</p>
+  <h3>哪些是老爷爷的，哪些是另外定的</h3><p>他的：哪天练推、拉、腿；折刀撑、引体、澳式引体、直跳的组数次数；周三负重臂屈伸；硬拉 5 × 5 和拉前做桥。</p><p>另外定的：周一、三、五各配哪种引体；周一引体挂重量；深蹲放周二、硬拉放周六；怎么找起步重量、每次加多少；踮脚和举腿的量。</p><p class="dim">计时另外定的：直跳歇 1 分钟；澳式和爆发引体歇 2 分半（计划写的是 2～3 分钟）。</p>`},
+ 阶梯(){return `<header><h1>一式一式往上爬</h1><p class="dim">从最下面开始。点一下，标出你现在在哪一式。</p></header><div class="two">${Object.entries(LAD).map(([k,L])=>{const c=S.step[k]??-1,n=L.s.length;return `<section><h3>${L.n}</h3><p class="dim">${L.r} <a href="${B+L.v}" target="_blank" rel="noopener">看他教</a></p><div class="lad">${L.s.map((s,i)=>`<button data-a="lad" data-k="${k}" data-i="${i}" aria-pressed="${i==c}" class="${i<c?'past':i==c?'cur':''}" style="width:${100-i*42/(n-1)}%">${i+1}. ${s[0]}${s[1]?`<small>${s[1]}</small>`:''}</button>`).join('')}</div></section>`}).join('')}</div>`},
+ 记录(){const y=month.getFullYear(),m=month.getMonth(),f=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),on=new Set(S.logs.map(l=>l.date));
+  const b=S.logs.filter(l=>l.sets[lift]?.length).slice(-10).map(l=>[l.date,Math.max(...l.sets[lift].map(s=>s.w||0))]),mx=Math.max(1,...b.map(x=>x[1]));
+  return `<header><h1>${S.logs.length?`一共练了 ${S.logs.length} 次`:'练完第一次，这里就有记录'}</h1></header><div class="two"><section><div class="top" style="align-items:center"><button data-a="mon" data-d="-1" aria-label="上个月">‹</button><b>${y} 年 ${m+1} 月</b><button data-a="mon" data-d="1" aria-label="下个月">›</button></div>
+  <div class="cal" style="margin-top:8px">${[...'一二三四五六日'].map(x=>`<div class="dim">${x}</div>`).join('')}${'<div></div>'.repeat(f)}${Array.from({length:n},(_,i)=>{const d=ymd(new Date(y,m,i+1));return `<div class="${on.has(d)?'on':''} ${d==today()?'td':''}">${i+1}</div>`}).join('')}</div></section>
+  <section><h3 style="margin-top:8px">每次最重做到多少</h3><div class="row">${['squat','dead','pull','dip'].map(k=>`<button class="opt" data-a="lift" data-k="${k}" aria-pressed="${k==lift}">${EX[k].n.replace('杠铃','').replace('双杠','')}</button>`).join('')}</div>${b.length?b.map(x=>`<div class="bar"><span>${md(x[0])}</span><i style="width:${x[1]/mx*100}%"></i><span>${kg(x[1])}</span></div>`).join(''):`<p class="dim">还没练过${EX[lift].n}。</p>`}</section></div>
+  <h3>每次练了什么</h3>${[...S.logs].reverse().map(l=>`<div class="log"><div class="top"><b>${md(l.date)} ${DAYS[l.day].t}</b><span class="row"><button data-a="edlog" data-i="${S.logs.indexOf(l)}">改</button><button data-a="dellog" data-i="${S.logs.indexOf(l)}">删除</button></span></div>${lines(l).map(x=>`<div>${esc(x)}</div>`).join('')}<div class="dim">${esc([l.feel,l.note].filter(Boolean).join('。'))}</div></div>`).join('')||'<p class="dim">还没有。</p>'}
+  ${gone.length?'<p style="position:sticky;bottom:140px"><button class="go" data-a="undel">撤销刚才的删除</button></p>':''}
+  <h3>备份</h3><p class="dim" id="cloud">${cloudMsg()}</p><div class="row"><button data-a="copy" ${S.logs.length?'':'disabled'}>复制成表格</button><button data-a="out">存备份文件</button><button data-a="in">从备份恢复</button></div>`}
+};
+const lines=l=>Object.entries(l.sets).filter(x=>x[1].length).map(([k,a])=>`${l.names?.[k]||EX[k]?.n||k}：${a.map(s=>s.r+(s.w?`（${s.w} 公斤）`:'')).join('、')}${EX[k]?.unit||''}`);
+const draw=()=>{const f=document.activeElement?.id;$('#app').innerHTML=V[tab]();$('#nav').innerHTML=Object.keys(V).map(t=>`<button data-a="tab" data-t="${t}" ${t==tab?'aria-current="page"':''}>${t}</button>`).join('');if(f)document.getElementById(f)?.focus({preventScroll:true})};
+let tt;const toast=s=>{const t=$('#toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)};
+/* ========= 云端：只在 claude.ai 的私人网页里有；先存本机，再一条一条传 ========= */
+let db=null,dl=null,cloud=self.claude?'link':'local',busy=false,again=false,seen=false;
+const wait=()=>Object.keys(S.put).length+Object.keys(S.del).length+(core(S)!=S.base?1:0);
+const cloudMsg=()=>cloud=='local'?self.shareFile?'记录只存在这台手机的 APP 里，卸载就没了。'+(localStorage.getItem(KEY+'-bk')?`${md(localStorage.getItem(KEY+'-bk'))} 自动备份过，在手机"文档"文件夹的"画正字健身"里。`:'每次练完会自动备份到手机"文档"文件夹。'):'记录只存在这台设备的这个浏览器里，换手机或清浏览器前先备份。':cloud=='lost'?'云端断开了，现在只存在本机。重新打开这个网页再试。':cloud=='link'?'正在连云端，现在先存在本机。':wait()?`有 ${wait()} 处改动还没传到云端，联网后会自动传。`:'记录已经存到云端，手机和电脑打开都是同一份。没存的那次训练只在当前这台设备上。';
+const say=()=>{const e=$('#cloud');if(e)e.textContent=cloudMsg()};
+const push=async()=>{if(!db||!seen)return;if(busy){again=true;return}busy=true;
+ try{do{again=false;
+  for(const id of Object.keys(S.del)){await db.doc('logs/'+id).delete();delete S.del[id]}
+  for(const id of Object.keys(S.put)){const v=S.put[id],l=S.logs.find(x=>x.id==id);if(l)await db.doc('logs/'+id).set(JSON.parse(JSON.stringify(l)));if(!S.del[id]&&S.put[id]===v)delete S.put[id]}
+  const c=core(S);if(c!=S.base){await db.doc('state/main').set({...JSON.parse(c),at:S.at});S.base=c}
+ }while(again)}catch(e){if(e?.code=='revoked'||e?.code=='not_granted'){db=null;cloud='lost'}}
+ busy=false;keep();say()};
+const redraw=()=>{if(!document.activeElement?.matches('#app input'))draw()};
+const link=async()=>{if(!self.claude)return;claude.use('downloads').then(x=>dl=x,()=>{});
+ const d=await claude.use('db').catch(()=>null);if(!d){cloud='local';say();return}db=d;
+ const got={},ready=k=>{got[k]=1;if(got.l&&got.s&&!seen){seen=true;cloud='ok'}if(seen)push();redraw();say()},bad=()=>{cloud='lost';db=null;say()};
+ d.collection('logs').onSnapshot(q=>{if(q.metadata.fromCache)return;
+  const far=q.docs.map(x=>({...x.data(),id:x.id})).filter(l=>okLog(l)&&!S.del[l.id]&&!S.put[l.id]);
+  S.logs=far.concat(S.logs.filter(l=>S.put[l.id])).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.id<b.id?-1:1);keep();ready('l')},bad);
+ d.doc('state/main').onSnapshot(x=>{if(x.metadata.fromCache||x.metadata.hasPendingWrites)return;
+  if(x.exists){const o=x.data();if(o.w&&o.step){const c=core({...o,logs:[]}),mine=core(S)!=S.base;
+   if(c!=S.base){if(!mine||(o.at||0)>S.at){const n=clean({...o,logs:[]});S.w=n.w;S.step=n.step;S.tip=n.tip;S.at=o.at||0;last=c}S.base=c;keep()}}}
+  ready('s')},bad)};
+/* ========= 休息倒计时 ========= */
+let ac,wl;const beep=()=>{try{for(const i of[0,.3,.6]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g).connect(ac.destination);o.start(ac.currentTime+i);o.stop(ac.currentTime+i+.18)}}catch(e){}try{navigator.vibrate?.([200,100,200])}catch(e){}};
+const awake=async()=>{try{ac??=new AudioContext();ac.resume()}catch(e){}try{if(!wl||wl.released)wl=await navigator.wakeLock?.request('screen')}catch(e){}};
+const clock=()=>{const T=S.timer,el=$('#timer');el.hidden=!T;if(!T)return;const s=Math.ceil((T.end-Date.now())/1000);
+ if(s<=0&&!T.rang){T.rang=1;save();if(s>-5&&!self.nativeRing)beep()}if(s<-600||s>3600){S.timer=null;save();return}
+ $('#tleft').textContent=s>0?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'到点';$('#tmsg').textContent=s>0?T.msg:'歇够了，'+(T.ring||'下一组');$('#tstop').textContent=s>0?'不歇了':'关掉'};
+const rest=k=>{const left=DAYS[day].e.filter(x=>!done(x)),on=S.timer&&S.timer.end>Date.now();if(!left.length||S.draft.id&&S.draft.date!=today()){S.timer=null;return}
+ const pair=k=='hspu'&&day==1&&!done('pull'),back=EX[k].ride&&day==1&&!done('hspu');
+ const go=pair?'pull':back?'hspu':done(k)?left[0]:k,then=pair&&!done('hspu')?'hspu':go; // go=歇着时去哪，then=到点后去哪
+ if(EX[k].ride&&on)Object.assign(S.timer,{msg:'接着歇，下一组'+name(go),go,then});
+ else S.timer={end:Date.now()+EX[k].rest*1000,go,then,msg:pair?'趁歇着，去拉一组引体':go!=k?'下一个：'+name(go):'歇一下，再来一组'};
+ S.timer.ring='去做'+name(then)};
+/* ========= 练完：给出下次加多少 ========= */
+const advice=l=>DAYS[l.day].e.filter(k=>l.sets[k]?.length).map(k=>{const e=EX[k],a=l.sets[k],full=a.length>=e.sets&&a.slice(0,e.sets).every(s=>s.r>=e.lo),n=name(k);
+ if(e.w){const ws=[...new Set(a.map(s=>s.w||0))].sort((x,y)=>y-x),w=ws.find(x=>a.filter(s=>(s.w||0)==x&&s.r>=e.lo).length>=e.sets); // 做满了的最大重量
+  if(w==null)return full&&feel!='很累'?{k,t:`${n}各组重量不一样，下次 ${e.sets} 组用同一个重量。`,o:ws.slice(0,2).map(x=>['都用 '+kg(x),'w',x])}:{k,t:`${n}${full?'各组重量不一样，又很累':'没做满'}，下次不加。`};
+  if(feel=='很累')return{k,t:`${n} ${kg(w)}做满了，但很累，下次还用这个重量。`,w};
+  const add=e.inc[feel=='轻松'?1:0];return{k,w,def:feel=='正好'||feel=='轻松',t:`${n} ${kg(w)}做满了。`,o:[[`加到 ${w+add} 公斤`,'w',w+add],['先不加','w',w]]}}
+ if(feel=='很累')return k=='hspu'?{k,t:`${n}很累，下次保持这个深度。`,tip:'保持上次的深度'}:null;
+ if(k=='hspu'){const c=S.step.hspu||0;if(c<4&&a.some(s=>s.r>=8))return{k,t:`${n}一组做到 8 个，可以换${LAD.hspu.s[c+1][0]}了。${c?'':'上墙前要先会：胸碰地俯卧撑 10 个以上，靠墙倒立，安全下来。'}`,o:[['都会，升一式','s',c+1],['先不升','s',c]]};
+  return{k,t:full?`${n}做满了，下次${c==4?'加 0.5 公斤':'多下去一点'}。`:`${n}没做满，下次保持这个深度。`,tip:full?(c==4?'加 0.5 公斤':'多下去一点'):'保持上次的深度'}}
+ if(k=='row'&&a.length>=4&&a.slice(0,4).every(s=>s.r>=10))return{k,t:'澳式引体 4 × 10 做到了，下次把杠调低。',tip:'把杠调低'};
+ return null}).filter(Boolean);
+let adv=[],pick={},no={};
+const finish=()=>{const D=$('#dlg'),pain=feel=='有地方疼',un=DAYS[day].e.filter(k=>!done(k));adv=advice(S.draft);for(const x of adv)if(x.def)pick[x.k]??=0;
+ const nt=S.draft.note||'';
+ D.innerHTML=`<h2>练完了</h2>${un.length?`<p class="dim">还没做完：${un.map(name).join('、')}。没做也能存。</p>`:''}<h3 style="margin-top:14px">感觉怎么样</h3><div class="row">${['轻松','正好','很累','有地方疼'].map(f=>`<button class="opt" data-a="feel" data-f="${f}" aria-pressed="${f==feel}">${f}</button>`).join('')}</div><p class="dim">轻松：每组还能再做 4 个以上。正好：还剩 2～3 个。很累：只剩 0～1 个。</p>
+ ${pain?'<div class="tip">这次一律不加。疼的地方先别练，疼得厉害或一直不好就去看医生。</div>':`<h3>下次怎么加</h3>${adv.map((x,i)=>`<div class="sug">${x.t}${x.o?`<div class="row" style="margin-top:8px">${x.o.map((o,j)=>`<button class="opt" data-a="adv" data-i="${i}" data-j="${j}" aria-pressed="${pick[x.k]===j}">${o[0]}</button>`).join('')}</div>`:''}</div>`).join('')||'<p>照这次的量再来一次。</p>'}`}
+ <h3><label for="note">记一句（可以不写）</label></h3><textarea id="note" rows="2"></textarea><div class="row" style="margin-top:14px"><button class="go" style="flex:1" data-a="store">存下来</button><button data-a="close">回去接着练</button></div>`;
+ $('#note').value=nt;if(!D.open)D.showModal()};
+const put=d=>{const names={};for(const k in d.sets)names[k]=d.names?.[k]||EX[k]&&name(k)||k;const id=d.id||nid();S.logs=S.logs.filter(l=>l.id!=id);delete S.del[id];edit=null;S.put[id]=Date.now();S.logs.push({id,date:d.date,day:d.day,sets:d.sets,names,feel:d.feel||'',note:d.note||''});S.logs.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);S.draft=null;S.timer=null};
+const need=()=>{if(!S.draft)S.draft={date:today(),day,sets:{},warm:[]};if(S.draft.day!=day){const has=Object.values(S.draft.sets).some(a=>a.length);if(has){toast(`周${W[S.draft.day]}的还没存，先存了再练这个`);return false}S.draft={date:today(),day,sets:{},warm:[]}}
+ if(S.draft.id&&Date.now()-(S.draft.at||0)>4*36e5){toast(`${md(S.draft.date)} 的记录还没改完，先处理上面那条`);scrollTo(0,0);return false}
+ if(S.draft.date!=today()&&!S.draft.id){if(Object.values(S.draft.sets).some(a=>a.length)&&Date.now()-(S.draft.at||0)>4*36e5){toast('先处理上面那次没存的');scrollTo(0,0);return false}if(!Object.values(S.draft.sets).some(a=>a.length))S.draft.date=today()}return true};
+// 改旧记录时，重量框跟着那条记录走，不碰现在的重量
+const eds=()=>S.draft?.id&&S.draft.day==day,curW=k=>eds()?S.draft.w?.[k]??sets(k).at(-1)?.w??S.w[k]:S.w[k];
+const setW=(k,v)=>{v=Math.min(500,Math.max(0,Math.round(v*100)/100));if(edit?.k==k)sets(k)[edit.i].w=v;else if(eds())(S.draft.w??={})[k]=v;else S.w[k]=v};
+const setR=(k,v)=>{v=Math.min(200,Math.max(1,Math.round(v)));if(edit?.k==k)sets(k)[edit.i].r=v;else reps[k]=v};
+const pack=()=>['健身记录备份_'+today()+'.json',JSON.stringify({w:S.w,step:S.step,tip:S.tip,logs:S.logs,draft:S.draft})];
+// APP 里每次存完，自动往手机"文档"文件夹放一份
+const backup=()=>self.autoBackup?.(...pack()).then(()=>{localStorage.setItem(KEY+'-bk',today());say()}).catch(()=>toast('训练存好了，但自动备份没写成，去"记录"里手动备份'));
+let yes;const ask=(q,b,f)=>{yes=f;const D=$('#dlg');D.innerHTML=`<p style="font-size:18px">${q}</p><div class="row"><button class="go" data-a="yes">${b}</button><button data-a="close">算了</button></div>`;if(!D.open)D.showModal()};
+const A={
+ tab(d){tab=d.t;edit=null;draw();scrollTo(0,0)},
+ day(d){day=+d.i;tab='今天';edit=null;reps={};draw();scrollTo(0,0)},
+ set(d){const k=d.k,e=EX[k],q=`#ex-${k} [data-a=set]`,y=$(q).getBoundingClientRect().top;awake();if(e.w&&curW(k)==null){toast('先填重量，从轻的试起');$('#wt-'+k).focus();return}if(!need())return;
+  const a=S.draft.sets[k]??=[];a.push({r:rep0(k),...(e.w?{w:curW(k)}:{})});const nm=S.draft.names??={};nm[k]=S.draft.id&&nm[k]||name(k);S.draft.at=Date.now();edit=null;rest(k);save();draw();scrollBy(0,$(q).getBoundingClientRect().top-y);clock();if(done(k)&&a.length==(e.min||e.sets))toast(name(k)+'做完了')},
+ pick(d){edit=edit&&edit.k==d.k&&edit.i==d.i?null:{k:d.k,i:+d.i};draw()},
+ edok(){edit=null;save();draw()},eddel(){sets(edit.k).splice(edit.i,1);edit=null;save();draw()},
+ wt(d){const k=d.k,c=edit?.k==k?sets(k)[edit.i].w:curW(k),i=EX[k].inc;setW(k,c==null?20:c+d.d*i[i.length-1]);save();draw()},
+ rep(d){const k=d.k,a=sets(k);setR(k,(edit?.k==k?a[edit.i].r:rep0(k))+ +d.d);save();draw()},
+ tadd(){S.timer={...S.timer,end:Math.max(Date.now(),S.timer.end)+30000,rang:0};save();clock()},tstop(){S.timer=null;save();clock()},
+ tgo(){const T=S.timer,k=T&&(T.end>Date.now()?T.go:T.then);if(!EX[k])return;const d=S.draft?.day??day;if(tab!='今天'||day!=d||edit){tab='今天';day=d;edit=null;draw()}($(`#ex-${k} [data-a=set]`)||$('#ex-'+k))?.scrollIntoView({block:'center'})},
+ fin(){feel=S.draft.feel||'';pick={};no={};finish()},feel(d){feel=d.f;pick={...no};finish()},adv(d){const x=adv[d.i];pick[x.k]=+d.j;delete no[x.k];if(x.o[d.j][0].startsWith('先不'))no[x.k]=+d.j;finish()},close(){$('#dlg').close()},
+ store(){const d=S.draft;d.feel=feel;d.note=$('#note').value.trim();const names=adv;put(d);
+  for(const k in d.sets)delete S.tip[k];
+  if(feel!='有地方疼')for(const x of names){if(x.o){const o=x.o[pick[x.k]];if(o){if(o[1]=='w')S.w[x.k]=o[2];else S.step.hspu=o[2]}else if(x.w!=null)S.w[x.k]=x.w}else if(x.w!=null)S.w[x.k]=x.w;else if(x.tip)S.tip[x.k]=x.tip}
+  save();backup();reps={};$('#dlg').close();tab='记录';month=new Date();draw();clock();scrollTo(0,0);toast(saveOk?'存好了':'没存住，请先备份')},
+ oldsave(){if(!has())return toast('一组都没有了。要删这次，先点"不改了"，再去"记录"里删除');if(S.draft.id)tab='记录';put(S.draft);day=wd();reps={};save();backup();draw();clock();scrollTo(0,0);toast(saveOk?'存好了':'没存住，请先备份')},olddrop(){const ed=S.draft.id;ask(ed?'不改了？原来的记录还在。':'那次没存的训练不要了？删了找不回来。',ed?'不改了':'不要了',()=>{S.draft=null;S.timer=null;edit=null;day=wd();reps={};save();draw();clock();scrollTo(0,0)})},
+ lad(d){const i=+d.i;if(d.k=='hspu'&&i!=S.step.hspu)delete S.tip.hspu;if(S.step[d.k]===i&&d.k!='hspu')delete S.step[d.k];else S.step[d.k]=i;save();draw()},
+ mon(d){month=new Date(month.getFullYear(),month.getMonth()+ +d.d,1);draw()},lift(d){lift=d.k;draw()},
+ dellog(d){const i=+d.i;if(S.draft?.id&&S.logs[i].id==S.draft.id)return toast('正在改这条，先去"今天"里存回去或点"不改了"');const l=S.logs.splice(i,1)[0];gone.push([l,i]);delete S.put[l.id];S.del[l.id]=1;save();draw();toast('删了，下面可以撤销')},undel(){const[l,i]=gone.pop();delete S.del[l.id];S.put[l.id]=1;S.logs.splice(i,0,l);S.logs.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);save();draw()},
+ edlog(d){if(has())return toast('手里还有没存的训练，先存了再改');S.draft=JSON.parse(JSON.stringify(S.logs[+d.i]));S.draft.warm=[];S.draft.at=Date.now();A.day({i:S.draft.day});save()},
+ async copy(){const c=s=>s.replace(/\|/g,'／').replace(/\s*\n\s*/g,' '),t='| 日期 | 练了什么，几组几个 | 感觉 |\n|---|---|---|\n'+S.logs.map(l=>`| ${l.date} | ${c(lines(l).join('；'))} | ${c([l.feel,l.note].filter(Boolean).join('，'))} |`).join('\n');
+  try{await navigator.clipboard.writeText(t);toast('复制好了，可以贴进训练计划的记录里')}catch(e){const D=$('#dlg');D.innerHTML='<p>自动复制不了，手动全选复制：</p><textarea id="cp" rows="8"></textarea><p><button data-a="close">关掉</button></p>';D.showModal();$('#cp').value=t;$('#cp').select()}},
+ async out(){const[n,t]=pack();
+  if(self.claude){if(!dl)return toast('这里存不了文件，请用"复制成表格"');try{await dl.save({filename:n,data:t})}catch(e){toast(e?.code=='declined'?'没有存':'没存成，请用"复制成表格"')}return}
+  if(self.shareFile)return shareFile(n,t).catch(()=>toast('没存成，请用"复制成表格"'));
+  const u=URL.createObjectURL(new Blob([t],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)},
+ yes(){$('#dlg').close();yes?.()},
+ in(){$('#file').click()}
+};
+document.addEventListener('input',e=>{if(e.target.id=='note'&&S.draft){S.draft.note=e.target.value;S.rev++;keep()}});
+// 点完页面会重画、按钮会换位置，手滑的第二下不算
+const ONCE=['set','edok','eddel','fin','store','edlog','dellog','undel','oldsave','olddrop','yes','tstop','close'];let tap=-1e9;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]'),a=b?.dataset.a;if(!a)return;if(ONCE.includes(a)){const n=performance.now();if(n-tap<600)return;tap=n}A[a](b.dataset)});
+document.addEventListener('toggle',e=>{if(e.target.matches('.warm'))warm=e.target.open},true);
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+ if(d.in){const k=d.k,wt=d.in=='wt',v=parseFloat(t.value.normalize('NFKC').replace(/[,。]/,'.')),ok=Number.isFinite(v);if(ok)(wt?setW:setR)(k,v);save();
+  const on=edit?.k==k?sets(k)[edit.i]:0,now=wt?(on||{w:curW(k)}).w:on?on.r:rep0(k);t.value=now??'';
+  if(!ok)toast('没认出这个数，还是按原来的记');else if(now!=v)toast(`记成 ${now} 了，看一下对不对`);
+  // 等这次点击落到按钮上再重画，不然按钮被换掉，点了没反应
+  setTimeout(()=>{t.isConnected&&redraw()},250)}
+ if(d.warm){if(need()){S.draft.warm[d.warm]=t.checked;save()}else t.checked=false}});
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(!okState(o))throw 0;const go=()=>{const n=clean(o),ids=new Set(n.logs.map(l=>l.id));n.base=S.base;n.rev=S.rev;n.draft=has()?S.draft:(okLog(o.draft)?o.draft:null);if(n.draft?.id&&!ids.has(n.draft.id))delete n.draft.id;n.timer=S.timer;n.del={...S.del};for(const l of S.logs)if(!ids.has(l.id))n.del[l.id]=1;for(const l of n.logs){n.put[l.id]=1;delete n.del[l.id]}S=n;last='';gone=[];edit=null;bad=false;save();draw();clock();toast(saveOk?'恢复好了':'没存住，请先备份')};
+  if(S.logs.length)ask(`现在有 ${S.logs.length} 次记录，会被备份里的 ${o.logs.length} 次盖掉，继续吗？`,'盖掉',go);else go()}catch(x){toast('这个文件不是健身备份，没有动你的记录')}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(today()!=shown){shown=today();tidy();if(!has()){tab='今天';day=wd();edit=null;reps={}}draw()}clock();if(S.timer)awake()}});
+self.onKeep?.(S);draw();clock();link();setInterval(clock,250);setInterval(()=>{if(db&&wait())push()},30000);addEventListener('online',()=>push());requestAnimationFrame(tick);
+// 开了两个标签页：另一个存了更新的，这边就重新读
+addEventListener('storage',e=>{try{if(e.key==KEY&&JSON.parse(e.newValue).rev>S.rev)location.reload()}catch(x){}});
+}
+</script>
+</body>
+</html>
